@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>Lai Mahjong</title>
 <meta name="description" content="Lai Mahjong: Singapore-style mahjong for four. Play bots, or host a table and invite your kakis.">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -274,6 +275,17 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 @keyframes lampp{50%{box-shadow:0 0 calc(var(--pw)*.3) #ffc83a,0 0 calc(var(--pw)*.8) rgba(255,200,58,.35)}}
 .lamp em{position:absolute;top:-45%;right:-45%;width:max(13px,calc(var(--pw)*.8));height:max(13px,calc(var(--pw)*.8));border-radius:50%;background:var(--red);color:#fff;font:900 max(8px,calc(var(--pw)*.48))/1 'Noto Serif TC',serif;font-style:normal;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 @media (prefers-reduced-motion:reduce){.lamp.on{animation:none}}
+@media(max-width:700px){
+ .sq .dial{width:calc(var(--pw)*6.2);height:calc(var(--pw)*6.2);border-radius:20%}
+ .sq .dial .compass{width:calc(var(--pw)*2.9);height:calc(var(--pw)*2.9)}.sq .dial .compass b{font-size:calc(var(--pw)*1.3)}
+ .lamp{width:calc(var(--pw)*1.25);height:calc(var(--pw)*1.25);min-width:0;min-height:0;border-width:1.5px;border-radius:22%}
+ .lamp i{font-size:calc(var(--pw)*.85)}
+ .lamp em{width:calc(var(--pw)*.8);height:calc(var(--pw)*.8);font-size:calc(var(--pw)*.5);top:-40%;right:-40%}
+ .lamp.lt{top:3%}.lamp.lb{bottom:3%}.lamp.ll{left:3%}.lamp.lr{right:3%}
+ .sq .stat{flex-direction:row;flex-wrap:nowrap;gap:5px;font-size:10px;line-height:1.2;white-space:nowrap}
+ .sq .turn{font-size:10px;line-height:1.2}
+ .sq .mid{gap:3px}
+}
 .payt{border-collapse:collapse;margin:6px 0 10px;font-size:14px}.payt th,.payt td{padding:4px 10px;border-bottom:1px solid rgba(128,128,128,.3);text-align:center}.payt th{font-size:12px}
 .tai{font:800 12px/1 Figtree,sans-serif;padding:3px 7px;border-radius:8px;background:rgba(0,0,0,.25);color:var(--dim);white-space:nowrap}.tai.has{background:#ffd34d;color:#5a2a00}
 #peekbox b{color:var(--red)}
@@ -287,6 +299,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 @keyframes callin{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(2deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
 @media (max-width:600px){.callout b{font-size:32px}.callout span{font-size:19px}.callout.big b{font-size:46px}.callout.big span{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.callout{animation:none}}
+:root{color-scheme:only light}
 </style>
 </head>
 <body>
