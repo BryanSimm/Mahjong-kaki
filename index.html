@@ -82,7 +82,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .compass span{font-size:13px;color:var(--dim)}
 .stat{display:flex;gap:14px;font-size:14px;color:var(--dim)}.stat b{color:var(--ink)}
 .turn{font-weight:700}
-.lastd .t{--tw:clamp(32px,5vw,48px)}
+.lastd .t{--tw:clamp(30px,calc(var(--pw)*2.2),44px)}
+.sq .mid{gap:4px;overflow:visible}
 .hand{display:flex;gap:2px;justify-content:center;padding:12px 0 4px}
 .hand.live .t{cursor:pointer}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:48px;padding-top:4px}
@@ -264,10 +265,10 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .pop.say::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--ivory)}
 @keyframes popin{0%{opacity:0;transform:translate(-50%,-60%) scale(.4)}12%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}22%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(.95)}}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
-.dial{position:relative;width:max(92px,calc(var(--pw)*7.4));height:max(92px,calc(var(--pw)*7.4));border-radius:24%;background:radial-gradient(circle,#0b4033,#06261e);box-shadow:inset 0 0 0 2px rgba(246,239,220,.16),0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center;flex:none}
-.sq .dial .compass{width:max(40px,calc(var(--pw)*3.3));height:max(40px,calc(var(--pw)*3.3))}.sq .dial .compass b{font-size:max(18px,calc(var(--pw)*1.35))}
-.lamp{position:absolute;width:calc(var(--pw)*1.35);height:calc(var(--pw)*1.35);min-width:16px;min-height:16px;border-radius:24%;background:#0a2c24;border:2px solid rgba(246,239,220,.28);display:grid;place-items:center;color:rgba(246,239,220,.75);transition:background .3s,box-shadow .3s}
-.lamp i{font:900 max(10px,calc(var(--pw)*.85))/1 'Noto Serif TC',serif;font-style:normal}
+.dial{position:relative;width:max(92px,calc(var(--pw)*5.9));height:max(92px,calc(var(--pw)*5.9));border-radius:24%;background:radial-gradient(circle,#0b4033,#06261e);box-shadow:inset 0 0 0 2px rgba(246,239,220,.16),0 4px 12px rgba(0,0,0,.35);display:grid;place-items:center;flex:none}
+.sq .dial .compass{width:max(40px,calc(var(--pw)*2.8));height:max(40px,calc(var(--pw)*2.8))}.sq .dial .compass b{font-size:max(18px,calc(var(--pw)*1.2))}.sq .dial .compass span{font-size:clamp(8px,calc(var(--pw)*.4),11px)}
+.lamp{position:absolute;width:calc(var(--pw)*1.15);height:calc(var(--pw)*1.15);min-width:16px;min-height:16px;border-radius:24%;background:#0a2c24;border:2px solid rgba(246,239,220,.28);display:grid;place-items:center;color:rgba(246,239,220,.75);transition:background .3s,box-shadow .3s}
+.lamp i{font:900 max(10px,calc(var(--pw)*.72))/1 'Noto Serif TC',serif;font-style:normal}
 .lamp.lt{top:4%;left:50%;transform:translateX(-50%) rotate(180deg)}.lamp.lb{bottom:4%;left:50%;transform:translateX(-50%)}
 .lamp.ll{left:4%;top:50%;transform:translateY(-50%) rotate(90deg)}.lamp.lr{right:4%;top:50%;transform:translateY(-50%) rotate(-90deg)}
 .lamp.dl{border-color:#ff6b6f}
