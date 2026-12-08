@@ -95,7 +95,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .hint{margin:0;color:var(--dim);font-size:15px;text-align:center}
 .clock{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .under{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;padding:12px 4px}
-.mus.on{background:#ffd34d;color:#5a2a00;box-shadow:none;opacity:1}
 .btn.spot{color:#1ed760;opacity:1}.card .btn.spot{color:#128a3e}
 .log{flex:1 1 320px;margin:0;padding:0;list-style:none;font-size:14px;color:var(--dim)}
 .log li:last-child{color:var(--ink)}
@@ -342,6 +341,10 @@ body.dragging{user-select:none;-webkit-user-select:none}
    <p>148 tiles: dots, bamboo and characters (1–9, four of each), four winds, three dragons, eight flowers and seasons, and four animals (cat, mouse, rooster, centipede). Bonus tiles go face-up and you draw a replacement.</p>
    <p>Win with four sets (pong, kong or chow) plus a pair, or thirteen wonders. Winning by <b>self-draw (自摸) adds 1 tai</b>. A hand with <b>no tai</b> can still win and counts as <b>1 tai</b> (off a discard: the shooter pays 2, the others pay 1), or 2 tai if self-drawn. A no-tai hand also <b>can’t use your seat wind or a dragon (中 發 白) as its pair</b>: pong them for tai instead (a pair of another wind is fine). And a no-tai hand <b>waiting in the middle</b> (like 5 _ 7 waiting on 6) can only win by <b>self-draw (自摸)</b>. Scoring caps at <b>5 tai</b>. The yellow <b>台</b> chip next to each name shows the tai already on the table: flowers or seasons matching that seat, every animal, and exposed pongs of dragons or the seat/round wind (hover or long-press to see why). Chow only from the player on your left; Hu beats Pong/Kong, which beats Chow.</p>
    <div id="rulesEx"></div>
+   <p><b>包 Bao (pay for everyone):</b> when a player already has <b>3 or more tai showing</b> on the table (their yellow 台 chip), be careful what you throw.</p>
+   <ul><li>If you throw a tile that gives them more tai (their seat wind, the round wind or a dragon) and they <b>pong or kong it</b>, you become bao. If they later win off <b>your</b> discard, you pay for everyone.</li>
+   <li>If they are waiting on that tai tile and <b>win off your discard of it</b>, you pay for everyone.</li></ul>
+   <p>The bao player pays the shooter’s amount <b>plus</b> both other players’ amounts (for example 3 tai: 5 + 3 + 3 = 11). The others pay nothing.</p>
    <p>Payouts (capped at 5 tai):</p>
    <table class="payt"><thead><tr><th>Tai</th><th>Shooter pays</th><th>Others pay</th><th>Self-drawn: each pays</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>1</td><td>2</td></tr><tr><td>2</td><td>3</td><td>2</td><td>3</td></tr><tr><td>3</td><td>5</td><td>3</td><td>5</td></tr><tr><td>4</td><td>7</td><td>5</td><td>7</td></tr><tr><td>5</td><td>20</td><td>10</td><td>20</td></tr></tbody></table>
    <p><b>Ping hu pays its own amount:</b> off a discard the shooter pays <b>10</b> and the others pay <b>5</b>; self-drawn, all three pay <b>12</b>.</p>
@@ -599,7 +602,7 @@ function finalizeSeats(){if(G.phase!=='pick')return;G.seats=[0,1,2,3].map(w=>G.s
  G.gameNo=(Number(G.gameNo)||0)+1;if(G.gameNo===1||G.resetNext)G.seats.forEach(p=>p.score=0);G.resetNext=false;
  for(const p of G.seats)p.start=p.score;Object.assign(G,{dealer:0,round:0,moves:0,handNo:0,timeUp:false,hostEnded:false,endsAt:G.timeLimit?Date.now()+G.timeLimit*60000:0});startHand()}
 function startHand(){clearTimeout(tm);G.ready={};G.wall=newWall();G.handNo++;G.result=null;G.log=[];
- for(const P of G.seats)Object.assign(P,{hand:[],melds:[],bonus:[],discards:[]});
+ for(const P of G.seats)Object.assign(P,{hand:[],melds:[],bonus:[],discards:[],baoBy:null});
  log(`Hand ${G.handNo}: ${WCH[G.round]} round, ${G.seats[G.dealer].name} deals`);
  for(let r=0;r<13;r++)for(let i=0;i<4;i++)G.seats[(G.dealer+i)%4].hand.push(G.wall.shift());
  G.seats[G.dealer].hand.push(G.wall.shift());
@@ -633,7 +636,7 @@ function resolve(){if(!G||G.sub!=='claim')return;clearTimeout(tm);const{t,from}=
  let q=order.find(q=>r(q).k==='hu');
  if(q!==undefined){take();G.seats[q].hand.push(t);return settle(q,false,from,t)}
  q=order.find(q=>r(q).k==='pong'||r(q).k==='kong');
- if(q!==undefined){const P=G.seats[q],k=r(q).k;take();rm(P.hand,t,k==='kong'?3:2);P.melds.push({type:k,tiles:Array(k==='kong'?4:3).fill(t)});callout(q,k);log(`${P.name} ${k}s ${LBL(t)}`);G.turn=q;
+ if(q!==undefined){const P=G.seats[q],k=r(q).k;if(visTai(q)>=3&&taiTile(q,t)&&P.baoBy==null){P.baoBy=from;log(`${G.seats[from].name} fed ${P.name} a tai tile: 包 bao if ${P.name} wins off ${G.seats[from].name}`)}take();rm(P.hand,t,k==='kong'?3:2);P.melds.push({type:k,tiles:Array(k==='kong'?4:3).fill(t)});callout(q,k);log(`${P.name} ${k}s ${LBL(t)}`);G.turn=q;
   if(k==='kong'){payAll(q,1);log('Exposed kong: everyone pays 1');if(!drawTile(q,true))return}else G.drawn=null;
   return enterDiscard()}
  q=order.find(q=>r(q).k==='chow');
@@ -658,9 +661,15 @@ function act(s,a){if(!G||G.phase!=='play')return;const P=G.seats[s];
 /* Payout table by tai: [shooter pays, each other player pays]. Self-draw: everyone pays the shooter amount.
    Ping hu has its own payout: off a discard shooter 10, others 5; self-drawn everyone pays 12 (no extra self-draw tai). */
 const PAYT={1:[2,1],2:[3,2],3:[5,3],4:[7,5],5:[20,10]};
+/* 包 Bao: tai the others can see (own-seat flowers/seasons, animals, exposed pongs/kongs of dragons, seat or round wind) */
+function visTai(s){const P=G.seats[s],w=(s-G.dealer+4)%4;let n=0;
+ for(const b of P.bonus||[]){if(b[0]==='A')n++;else if((b[0]==='F'||b[0]==='Q')&&+b[1]===w+1)n++}
+ for(const m of P.melds||[]){if(m.type==='chow'||m.concealed)continue;const t=m.tiles[0];if(t[0]==='Z')n++;else if(t[0]==='X'){const x='ESWN'.indexOf(t[1]);if(x===w)n++;if(x===G.round)n++}}return n}
+const taiTile=(s,t)=>t[0]==='Z'||t==='X'+'ESWN'[(s-G.dealer+4)%4]||t==='X'+'ESWN'[G.round];
 function settle(w,self,from,t){clearTimeout(tm);callout(w,self?'zimo':'hu');const P=G.seats[w],sc=winScore(w,P.hand,t,self)||{tai:1,items:[]},pt=sc.tai<5&&(sc.items||[]).some(x=>x[0]==='Ping hu')?(self?[12,12]:[10,5]):PAYT[Math.max(1,Math.min(5,sc.tai))],before=G.seats.map(x=>x.score);
- if(self)payAll(w,pt[0]);else for(let i=0;i<4;i++)if(i!==w)pay(i,w,i===from?pt[0]:pt[1]);
- G.result={w,self,from,t,tai:sc.tai,items:sc.items,groups:sc.groups||null,delta:G.seats.map((x,i)=>x.score-before[i]),hand:sortT(P.hand.slice()),melds:P.melds,bonus:P.bonus};
+ let bao=null;if(!self&&(P.baoBy===from||(visTai(w)>=3&&taiTile(w,t))))bao=from;
+ if(self)payAll(w,pt[0]);else if(bao!=null){pay(bao,w,pt[0]+2*pt[1]);log(`包 Bao! ${G.seats[bao].name} pays for everyone`)}else for(let i=0;i<4;i++)if(i!==w)pay(i,w,i===from?pt[0]:pt[1]);
+ G.result={w,self,from,t,bao,tai:sc.tai,items:sc.items,groups:sc.groups||null,delta:G.seats.map((x,i)=>x.score-before[i]),hand:sortT(P.hand.slice()),melds:P.melds,bonus:P.bonus};
  log(`${P.name} wins with ${sc.tai} tai!`);G.phase='end';G.sub=null;G.claims=null;
  if(w!==G.dealer){G.dealer=(G.dealer+1)%4;if(++G.moves%4===0)G.round++}
  push()}
@@ -831,32 +840,9 @@ function fitTable(){const g=$('#game'),f=g.querySelector('.felt');if(!f){g.style
  g.style.zoom=z;const lab=document.querySelector('.zlab');if(lab)lab.textContent=(uiZoom==='auto'?'Fit ':'')+Math.round(z*100)+'%'}
 function setZoom(d){const cur=parseFloat($('#game').style.zoom)||1;uiZoom=d==='fit'?'auto':Math.round(Math.min(1.4,Math.max(.5,cur+d))*100)/100;try{localStorage.setItem('mjzoom',uiZoom)}catch(e){}fitTable()}
 addEventListener('resize',()=>{if(S&&S.phase!=='lobby')fitTable()});
-/* ---------- 🎵 Background music: an original pentatonic tune made live with Web Audio (no files) ---------- */
-const MUSIC=(()=>{let ac=null,master=null,echo=null,timer=null,next=0,step=0,phrase=[],on=false,pad=[];
- const SC=[0,2,4,7,9],BASE=261.63,hz=d=>BASE*Math.pow(2,(Math.floor(d/5)*12+SC[((d%5)+5)%5])/12);
- const CH=[[0,2,4],[-2,0,2],[-1,1,3],[-3,0,2]]; // chord degrees (pentatonic) per bar
- function setup(){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
-  const d=ac.createDelay(1);d.delayTime.value=.42;const fb=ac.createGain();fb.gain.value=.32;const wet=ac.createGain();wet.gain.value=.35;d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(master);echo=d;
-  for(const f of[BASE/2,BASE/2*1.5]){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.05;l.frequency.value=.07+Math.random()*.05;lg.gain.value=.03;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(master);o.start();l.start();pad.push(o,l)}}
- function pluck(t,f,v){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='triangle';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.005;
-  lp.type='lowpass';lp.frequency.setValueAtTime(f*6,t);lp.frequency.exponentialRampToValueAtTime(f*1.5,t+.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+1.8);
-  const g2=ac.createGain();g2.gain.value=.25;o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(master);g.connect(echo);o.start(t);o2.start(t);o.stop(t+1.9);o2.stop(t+1.9)}
- function newPhrase(bar){const c=CH[bar%4],out=[];let d=5+c[Math.floor(Math.random()*3)];for(let k=0;k<8;k++){if(Math.random()<.22&&k%2){out.push(null);continue}
-   d+=[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)];d=Math.max(3,Math.min(12,d));if(k===7)d=5+c[0];out.push(d)}return out}
- function tick(){const beat=60/66/2;while(next<ac.currentTime+.4){const bar=Math.floor(step/8),k=step%8;if(k===0)phrase=newPhrase(bar);
-   const d=phrase[k];if(d!=null)pluck(next,hz(d),k===0?.16:.11);if(k===0)pluck(next,hz(CH[bar%4][0]),.09);if(k===4&&Math.random()<.6)pluck(next,hz(CH[bar%4][1]+5),.06);
-   next+=beat*(k%2?.9:1.1);step++}}
- function start(){try{if(!ac)setup();ac.resume();master.gain.cancelScheduledValues(ac.currentTime);master.gain.linearRampToValueAtTime(1.6,ac.currentTime+1.2);next=ac.currentTime+.1;clearInterval(timer);timer=setInterval(tick,120);on=true}catch(e){on=false}}
- function stop(){on=false;clearInterval(timer);if(ac){master.gain.cancelScheduledValues(ac.currentTime);master.gain.linearRampToValueAtTime(0,ac.currentTime+.4);setTimeout(()=>{if(!on)ac.suspend()},500)}}
- document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on)ac.resume()});
- return{start,stop,get on(){return on}}})();
-let musicWant=(()=>{try{return localStorage.getItem('mjmusic')==='1'}catch(e){return false}})();
-function setMusic(v){musicWant=v;try{localStorage.setItem('mjmusic',v?'1':'0')}catch(e){}v?MUSIC.start():MUSIC.stop();draw()}
-// browsers only allow sound after a tap: start it on the first tap if it was left on
-document.addEventListener('pointerdown',()=>{if(musicWant&&!MUSIC.on)MUSIC.start()},{once:false,capture:true});
-const musicBtn=()=>`<button type="button" class="btn ghost mus${musicWant?' on':''}" data-a="music" aria-pressed="${musicWant}">🎵 Music ${musicWant?'on':'off'}</button><button type="button" class="btn ghost spot" data-a="spotify" title="Play your own music in Spotify">🎧 Spotify</button>`;
+const musicBtn=()=>`<button type="button" class="btn ghost spot" data-a="spotify" title="Play your own music in Spotify">🎧 Spotify</button>`;
 /* 🎧 Open Spotify (app on phones, new tab on laptops); the game keeps running here */
-function openSpotify(){if(musicWant)setMusic(false);
+function openSpotify(){
  let w=null;try{w=window.open('https://open.spotify.com/','_blank','noopener')}catch(e){}
  banner('🎧 Play your music in Spotify, then come back here. It keeps playing in the background.')}
 const zoomBar=()=>`<span class="zbar" role="group" aria-label="Table size"><button type="button" class="zb" data-a="zout" aria-label="Smaller">−</button><button type="button" class="zb zlab" data-a="zfit" title="Fit to screen">Fit</button><button type="button" class="zb" data-a="zin" aria-label="Bigger">+</button></span>`;
@@ -992,7 +978,7 @@ function waitHTML(){const[r,n]=cnt2(),all=sReady();
  <p class="how"><b>${r} of ${n}</b> players ready.</p>
  <div class="lpts"><span>Game time limit</span>${mode==='host'?`<input id="tlLobby" class="tlin" type="number" min="0" max="300" step="1" inputmode="numeric" placeholder="No limit" value="${S.timeLimit?Number(S.timeLimit):''}" aria-label="Game time limit in minutes"><span class="dim">min</span>`:`<b>${S.timeLimit?Number(S.timeLimit)+' min':'No limit'}</b>`}</div>
  ${readyList(true)}
- <div class="row">${mode==='host'?`<button class="btn win" type="button" data-a="start"${all?'':' disabled'}>${all?'Start game':'Waiting for players…'}</button>`+B('copylink','Copy invite link')+B('copy','Copy code'):ME>=0?(rdy(ME)?B('unready','Not ready','ghost'):B('ready','I’m ready','win')):''}${B('leave','Leave','ghost')}</div><div class="row vrow">${voiceBar()}<span class="hint dim">Voice chat: talk while you play. Everyone taps Join voice.</span></div><div class="row vrow">${musicBtn()}<span class="hint dim">Music: the game’s own tunes, or open Spotify and play yours.</span></div></div>`}
+ <div class="row">${mode==='host'?`<button class="btn win" type="button" data-a="start"${all?'':' disabled'}>${all?'Start game':'Waiting for players…'}</button>`+B('copylink','Copy invite link')+B('copy','Copy code'):ME>=0?(rdy(ME)?B('unready','Not ready','ghost'):B('ready','I’m ready','win')):''}${B('leave','Leave','ghost')}</div><div class="row vrow">${voiceBar()}<span class="hint dim">Voice chat: talk while you play. Everyone taps Join voice.</span></div><div class="row vrow">${musicBtn()}<span class="hint dim">Music: open Spotify and play your own songs while you play.</span></div></div>`}
 function readyHTML(){const[r,n]=cnt2(),over=S.phase==='over';
  return`<div class="card"><h2>${over?'New game':'Next hand'}: who’s in?</h2><p class="how"><b>${r} of ${n}</b> players ready. ${over?'A new game':'The next hand'} starts when everyone is ready.</p>
  ${readyList(false)}
@@ -1018,7 +1004,7 @@ function modalHTML(){
  if(r.draw)return`<div class="card"><h2>Draw game</h2><p class="how">The wall ran out. The same dealer deals again.</p>${contBtns(false)}</div>`;
  const W=S.seats[r.w]||{};let hl=false;
  return`<div class="card"><h2>${esc(W.name)} wins with ${Number(r.tai)} tai</h2>
- <p class="how">${r.self?'Self-drawn (自摸): everyone pays the full amount.':'Off '+esc((S.seats[r.from]||{}).name)+'’s discard: the shooter pays more.'}</p>
+ <p class="how">${r.self?'Self-drawn (自摸): everyone pays the full amount.':r.bao!=null?`<b style="color:var(--red)">包 Bao!</b> ${esc((S.seats[r.from]||{}).name)} threw a dangerous tile and pays for everyone.`:'Off '+esc((S.seats[r.from]||{}).name)+'’s discard: the shooter pays more.'}</p>
  ${groupsHTML(r)}
  ${(r.bonus||[]).length?`<div class="bon">${r.bonus.map(c=>tile(c,'s')).join('')}</div>`:''}
  <table><tbody>${(r.items||[]).map(([n,v])=>`<tr><td>${esc(n)}</td><td>${Number(v)}</td></tr>`).join('')}<tr class="tot"><td>Total (capped at 5)</td><td>${Number(r.tai)}</td></tr></tbody></table>
@@ -1059,7 +1045,6 @@ function onClick(e){const tl=e.target.closest('.hand.live .t[data-i]');
  if(a==='endgame'&&mode!=='guest'&&G){if(!endArm){endArm=true;draw();clearTimeout(endT);endT=setTimeout(()=>{endArm=false;if(S)draw()},4000);return}endArm=false;clearTimeout(endT);return endByHost()}
  if(a==='roll')return send({k:'roll'});
  if(a.startsWith('seat:'))return send({k:'seat',w:+a.slice(5)});
- if(a==='music')return setMusic(!musicWant);
  if(a==='spotify')return openSpotify();
  if(a==='zin')return setZoom(.1);
  if(a==='zout')return setZoom(-.1);
